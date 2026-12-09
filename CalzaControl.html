@@ -351,17 +351,20 @@
       flex-direction: column;
       min-width: 0;
     }
-    .topbar {
+    .topbar-wrap {
       position: sticky;
       top: 0;
       z-index: 15;
       background: var(--surface);
       border-bottom: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar {
       padding: 10px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
     .topbar-left, .topbar-right {
@@ -370,11 +373,48 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+    .topnav-bar {
+      padding: 0 22px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .topnav-bar::-webkit-scrollbar { display: none; }
+    .topnav-pill {
+      flex: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-soft);
+    }
+    .topnav-pill:hover:not(:disabled) {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+    .topnav-pill[aria-current="page"] {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+    .inline-select {
+      width: auto;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
     .tenant-chip {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 12px;
+      padding: 4px 10px;
       background: var(--surface-alt);
       border: 1px solid var(--border-soft);
       border-radius: 999px;
@@ -744,7 +784,7 @@
     }
     .pos-cart {
       position: sticky;
-      top: 74px;
+      top: 112px;
     }
     .cart-item {
       padding: 10px 0;
@@ -1326,7 +1366,7 @@
       role: 'Gerencia',
       plan: 'Paquete', // 'Paquete' | 'POS' | 'Inventario'
       online: true,
-      loggedIn: false,
+      loggedIn: true,
       publicView: location.hash === '#recoger',
       publicBranchIdx: 0,
       lastPublicOrderId: null,
@@ -1551,16 +1591,62 @@
       const role = APP_STATE.role;
 
       const items = [
-        { id: 'F02', code: 'F02', label: 'Existencias (Matriz)', show: hasInv || role === 'Caja' },
-        { id: 'F03', code: 'F03', label: 'Punto de Venta', show: hasPos && role !== 'Almacén' },
-        { id: 'F04', code: 'F04', label: 'Registro de Mermas', show: hasInv && role !== 'Caja' },
-        { id: 'F05', code: 'F05', label: 'Recepciones y CSV', show: hasInv && role !== 'Caja' },
-        { id: 'F06', code: 'F06', label: 'Sync y Corte de Caja', show: hasPos && role !== 'Almacén' },
-        { id: 'F07', code: 'F07', label: 'Módulos y Suscripción', show: role === 'Gerencia' },
-        { id: 'F08', code: 'F08', label: 'Insights, Traslados y Dev.', show: hasPos || hasInv },
-        { id: 'AUD', code: 'AUD', label: 'Auditoría', show: role === 'Gerencia' }
+        { id: 'F02', code: 'F02', label: 'Existencias (Matriz)', short: 'Existencias', group: 'Operación diaria', show: hasInv || role === 'Caja' },
+        { id: 'F03', code: 'F03', label: 'Punto de Venta', short: 'Caja POS', group: 'Operación diaria', show: hasPos && role !== 'Almacén' },
+        { id: 'F04', code: 'F04', label: 'Registro de Mermas', short: 'Mermas', group: 'Almacén y Caja', show: hasInv && role !== 'Caja' },
+        { id: 'F05', code: 'F05', label: 'Recepciones y CSV', short: 'Recepciones', group: 'Almacén y Caja', show: hasInv && role !== 'Caja' },
+        { id: 'F06', code: 'F06', label: 'Sync y Corte de Caja', short: 'Sync y Corte', group: 'Almacén y Caja', show: hasPos && role !== 'Almacén' },
+        { id: 'F07', code: 'F07', label: 'Módulos y Suscripción', short: 'Suscripción', group: 'Gestión y Gobierno', show: role === 'Gerencia' },
+        { id: 'F08', code: 'F08', label: 'Insights, Traslados y Dev.', short: 'Insights', group: 'Gestión y Gobierno', show: hasPos || hasInv },
+        { id: 'AUD', code: 'AUD', label: 'Auditoría', short: 'Auditoría', group: 'Gestión y Gobierno', show: role === 'Gerencia' }
       ];
       return items.filter((item) => item.show);
+    }
+
+    function quickSwitchTenant(tid) {
+      if (!APP_STATE.tenants[tid] || APP_STATE.activeTenantId === tid) return;
+      APP_STATE.activeTenantId = tid;
+      APP_STATE.loginTenantId = tid;
+      APP_STATE.branchIdx = 0;
+      APP_STATE.loginBranchIdx = 0;
+      APP_STATE.cart = {};
+      APP_STATE.f02ScannedSku = null;
+      APP_STATE.f02SelectedModelSku = tenant().products[0].sku;
+      APP_STATE.f04Sku = tenant().products[0].sku;
+      APP_STATE.f05Manual.sku = tenant().products[0].sku;
+      APP_STATE.csvPreview = null;
+      APP_STATE.f08BranchFilter = 'Todas';
+      APP_STATE.f08Transfer = {
+        fromIdx: 0,
+        toIdx: tenant().branches.length > 1 ? 1 : 0,
+        sku: tenant().products[0].sku,
+        size: '26.0',
+        qty: 5,
+        note: 'Reposición semanal'
+      };
+      auditLog('Navegación', 'Cambio rápido de negocio', `Negocio activo: ${tenant().name}`);
+      render();
+      showToast(`Negocio activo: ${tenant().name}`, 'ok');
+    }
+
+    function quickSwitchBranch(idx) {
+      const t = tenant();
+      const bIdx = Math.max(0, Math.min(Number(idx) || 0, t.branches.length - 1));
+      if (APP_STATE.branchIdx === bIdx) return;
+      APP_STATE.branchIdx = bIdx;
+      APP_STATE.loginBranchIdx = bIdx;
+      APP_STATE.cart = {};
+      auditLog('Navegación', 'Cambio rápido de sucursal', `Sucursal activa: ${t.branches[bIdx]}`);
+      render();
+      showToast(`Sucursal activa: ${t.branches[bIdx]}`, 'ok');
+    }
+
+    function showFullLoginScreen() {
+      APP_STATE.loggedIn = false;
+      APP_STATE.mfaStep = false;
+      APP_STATE.mfaCode = '';
+      closeDialog();
+      render();
     }
 
     function ensureValidView() {
@@ -4669,6 +4755,10 @@
       ensureValidView();
       const t = tenant();
       const navItems = getNavItems();
+      const groups = [...new Set(navItems.map((x) => x.group))];
+      const curNavIdx = navItems.findIndex((x) => x.id === APP_STATE.view);
+      const prevNav = curNavIdx > 0 ? navItems[curNavIdx - 1] : null;
+      const nextNav = curNavIdx >= 0 && curNavIdx < navItems.length - 1 ? navItems[curNavIdx + 1] : null;
       const vm = getViewMeta();
       const themeLabel = getTheme() === 'dark' ? '☀ Modo Claro' : '🌙 Modo Oscuro';
 
@@ -4688,17 +4778,19 @@
               <button type="button" class="btn-xs mobile-menu-btn" onclick="APP_STATE.sidebarOpen=false;render()" aria-label="Cerrar menú">✕</button>
             </div>
 
-            <div class="nav-section-label">Módulos activos</div>
-            <nav class="nav-list" aria-label="Módulos del sistema">
-              ${navItems.map((it) => `
-                <button type="button" class="nav-item" aria-current="${APP_STATE.view === it.id ? 'page' : 'false'}" onclick="switchView('${it.id}')">
-                  <span class="nav-item-left">
-                    <span class="nav-code">${it.code}</span>
-                    <span class="nav-label">${esc(it.label)}</span>
-                  </span>
-                </button>
-              `).join('')}
-            </nav>
+            ${groups.map((grp) => `
+              <div class="nav-section-label">${esc(grp)}</div>
+              <nav class="nav-list" aria-label="${esc(grp)}">
+                ${navItems.filter((it) => it.group === grp).map((it) => `
+                  <button type="button" class="nav-item" aria-current="${APP_STATE.view === it.id ? 'page' : 'false'}" onclick="switchView('${it.id}')">
+                    <span class="nav-item-left">
+                      <span class="nav-code">${it.code}</span>
+                      <span class="nav-label">${esc(it.label)}</span>
+                    </span>
+                  </button>
+                `).join('')}
+              </nav>
+            `).join('')}
 
             <div class="sidebar-footer">
               <div class="plan-box">
@@ -4709,41 +4801,63 @@
                 <span class="muted">Negocio: ${esc(t.name)}</span>
                 <span class="muted">Sucursal: ${esc(t.branches[APP_STATE.branchIdx])} · Turno #${t.turn}</span>
               </div>
-              <button type="button" class="btn-sm btn-full" onclick="openF01Modal()">F01 · Cambiar acceso / Tenant</button>
+              <button type="button" class="btn-sm btn-full" onclick="openF01Modal()">F01 · Acceso / MFA</button>
+              <button type="button" class="btn-xs btn-ghost btn-full" onclick="showFullLoginScreen()">Pantalla inicial de acceso</button>
             </div>
           </aside>
 
           <div class="main-col">
-            <header class="topbar">
-              <div class="topbar-left">
-                <button type="button" class="btn-sm mobile-menu-btn" onclick="APP_STATE.sidebarOpen=!APP_STATE.sidebarOpen;render()" aria-label="Abrir menú">☰ Menú</button>
-                <div class="tenant-chip" title="Negocio y sucursal aislados">
-                  <span class="tenant-dot" aria-hidden="true"></span>
-                  <strong>${esc(t.name)}</strong>
-                  <span class="muted">·</span>
-                  <span>Suc. ${esc(t.branches[APP_STATE.branchIdx])}</span>
-                  <span class="badge badge-primary">${esc(APP_STATE.role)}</span>
+            <div class="topbar-wrap">
+              <header class="topbar">
+                <div class="topbar-left">
+                  <button type="button" class="btn-sm mobile-menu-btn" onclick="APP_STATE.sidebarOpen=!APP_STATE.sidebarOpen;render()" aria-label="Abrir menú">☰ Menú</button>
+                  <label class="row" style="gap:5px" aria-label="Negocio activo">
+                    <span class="tenant-dot" aria-hidden="true"></span>
+                    <select class="inline-select" onchange="quickSwitchTenant(this.value)">
+                      ${Object.values(APP_STATE.tenants).map((tn) => `<option value="${esc(tn.id)}" ${tn.id === t.id ? 'selected' : ''}>${esc(tn.name)}</option>`).join('')}
+                    </select>
+                  </label>
+                  <label class="row" style="gap:5px" aria-label="Sucursal activa">
+                    <select class="inline-select" onchange="quickSwitchBranch(this.selectedIndex)">
+                      ${t.branches.map((b, i) => `<option ${i === APP_STATE.branchIdx ? 'selected' : ''}>Suc. ${esc(b)}</option>`).join('')}
+                    </select>
+                  </label>
+                  <button type="button" class="btn-sm btn-soft btn-pill" onclick="openF01Modal()" title="Cambiar rol, MFA o turno">
+                    ${esc(APP_STATE.role)} · Cambiar acceso
+                  </button>
                 </div>
-                <button type="button" class="btn-sm btn-soft" onclick="openF01Modal()">Cambiar acceso / Tenant</button>
-              </div>
 
-              <div class="topbar-right">
-                <button type="button" class="net-switch ${APP_STATE.online ? 'is-online' : 'is-offline'}" onclick="toggleOnline()">
-                  ${APP_STATE.online ? '● En línea' : '⚠ Sin conexión (Ventana offline 08:00)'}
-                </button>
-                <button type="button" class="btn-sm" onclick="toggleTheme()">${themeLabel}</button>
-                <button type="button" class="btn-sm" onclick="enterPublicView()">Vista Cliente (Compra y Recoge) ↗</button>
-              </div>
-            </header>
+                <div class="topbar-right">
+                  <button type="button" class="net-switch ${APP_STATE.online ? 'is-online' : 'is-offline'}" onclick="toggleOnline()">
+                    ${APP_STATE.online ? '● En línea' : '⚠ Sin conexión (Ventana offline 08:00)'}
+                  </button>
+                  <button type="button" class="btn-sm btn-pill" onclick="toggleTheme()">${themeLabel}</button>
+                  <button type="button" class="btn-sm btn-pill" onclick="enterPublicView()">Vista Cliente (Compra y Recoge) ↗</button>
+                </div>
+              </header>
+
+              <nav class="topnav-bar" aria-label="Menú superior de módulos">
+                <button type="button" class="topnav-pill" onclick="openF01Modal()">F01 · Acceso</button>
+                ${navItems.map((it) => `
+                  <button type="button" class="topnav-pill" aria-current="${APP_STATE.view === it.id ? 'page' : 'false'}" onclick="switchView('${it.id}')">
+                    ${it.code} · ${esc(it.short)}
+                  </button>
+                `).join('')}
+              </nav>
+            </div>
 
             ${!APP_STATE.online ? renderOfflineBanner() : ''}
 
             <main class="content-wrap">
               <div class="page-head">
                 <div>
-                  <small>${esc(vm.code)} · ${esc(t.name.toUpperCase())}</small>
+                  <small>${esc(t.name.toUpperCase())} / ${esc(t.branches[APP_STATE.branchIdx].toUpperCase())} / ${esc(vm.code)}</small>
                   <h1>${esc(vm.title)}</h1>
                   <p class="page-sub">${esc(vm.sub)}</p>
+                </div>
+                <div class="row">
+                  ${prevNav ? `<button type="button" class="btn-sm" onclick="switchView('${prevNav.id}')">← ${prevNav.code} ${esc(prevNav.short)}</button>` : ''}
+                  ${nextNav ? `<button type="button" class="btn-sm btn-primary" onclick="switchView('${nextNav.id}')">${nextNav.code} ${esc(nextNav.short)} →</button>` : ''}
                 </div>
               </div>
 
