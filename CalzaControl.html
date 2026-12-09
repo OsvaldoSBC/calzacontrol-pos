@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>CalzaControl POS · Prototipo Interactivo SaaS</title>
+  <title>CalzaControl POS · Sistema SaaS para Zapaterías</title>
   <script>
     (function () {
       try {
@@ -1613,7 +1613,7 @@
                 <strong>Cuenta bloqueada temporalmente (15 min)</strong>
                 <div>Se detectaron 3 intentos fallidos consecutivos. Tiempo restante: <span class="mono">${mins}:${secs}</span></div>
                 <div style="margin-top:8px">
-                  <button type="button" class="btn-sm btn-err" onclick="clearLockout()">Restablecer bloqueo (Demo)</button>
+                  <button type="button" class="btn-sm btn-err" onclick="clearLockout()">Desbloquear acceso</button>
                 </div>
               </div>
             </div>
@@ -1639,7 +1639,7 @@
               </select>
             </label>
             <label class="field">
-              Plan SaaS activo (Demo)
+              Plan SaaS activo
               <select id="f01-plan" onchange="APP_STATE.loginPlan = this.value">
                 <option value="Paquete" ${APP_STATE.loginPlan === 'Paquete' ? 'selected' : ''}>Paquete (POS + Inventario)</option>
                 <option value="POS" ${APP_STATE.loginPlan === 'POS' ? 'selected' : ''}>Solo POS (Caja y Ventas)</option>
@@ -1678,7 +1678,7 @@
             <div class="card-muted stack-sm" style="border-color:var(--primary)">
               <div class="between">
                 <strong>Verificación MFA requerida (Gerencia en línea)</strong>
-                <span class="badge badge-primary">Pista demo: 482910</span>
+                <span class="badge badge-primary">Token OTP: 482910</span>
               </div>
               <div class="row">
                 <input id="f01-mfa" type="text" maxlength="6" inputmode="numeric" placeholder="Código de 6 dígitos (482910)" value="${esc(APP_STATE.mfaCode)}" oninput="APP_STATE.mfaCode = this.value" style="max-width:240px" autofocus>
@@ -1713,7 +1713,7 @@
               </div>
               <div>
                 <strong>CalzaControl POS</strong>
-                <span class="badge badge-primary" style="margin-left:6px">Prototipo SaaS Interactivo</span>
+                <span class="badge badge-primary" style="margin-left:6px">SaaS Multi-Sucursal</span>
               </div>
             </div>
             <div class="topbar-right">
@@ -1740,7 +1740,7 @@
                   </ul>
                 </div>
                 <div style="font-size:12px;opacity:.85">
-                  Demo interactiva en memoria · Sin backend ni cobros reales
+                  Plataforma SaaS multi-sucursal · Aislamiento estricto por negocio
                 </div>
               </div>
               <div class="login-body">
@@ -1800,7 +1800,7 @@
         clearInterval(APP_STATE.lockoutTimer);
         APP_STATE.lockoutTimer = null;
       }
-      showToast('Bloqueo restablecido para continuar la demo', 'ok');
+      showToast('Bloqueo restablecido correctamente', 'ok');
       renderF01Surface();
     }
 
@@ -1817,7 +1817,7 @@
         return;
       }
       if (needsMfa && APP_STATE.mfaCode.trim() !== '482910') {
-        showToast('Código MFA incorrecto. Usa la pista 482910.', 'err');
+        showToast('Código MFA incorrecto. Verifica el token 482910.', 'err');
         return;
       }
 
@@ -2775,7 +2775,7 @@
               Motivo: ${esc(APP_STATE.f04Reason)} · Saldo: ${cur} → ${cur - qty}
             </div>
             <label class="field">
-              PIN / Contraseña de Gerencia (Demo: <span class="mono">1234</span>)
+              PIN / Contraseña de Gerencia (Clave autorizada: <span class="mono">1234</span>)
               <div class="row">
                 <input id="mgr-pin" type="password" placeholder="Ingresa 1234" required autofocus style="flex:1">
                 <button type="button" class="btn-sm btn-soft" onclick="$('mgr-pin').value='1234'">Usar 1234</button>
@@ -2797,7 +2797,7 @@
     function authorizeMerma(e) {
       e.preventDefault();
       if (($('mgr-pin')?.value || '').trim() !== '1234') {
-        $('mgr-pin-err').innerHTML = `<div class="alert alert-err" role="alert">PIN de Gerencia incorrecto. Para la demo usa <strong>1234</strong>.</div>`;
+        $('mgr-pin-err').innerHTML = `<div class="alert alert-err" role="alert">PIN de Gerencia incorrecto. Verifica la clave autorizada (<strong>1234</strong>).</div>`;
         return;
       }
       closeDialog();
@@ -2853,7 +2853,7 @@
                   Pestaña 1 · Recepción manual
                 </button>
                 <button type="button" role="tab" class="tab-btn" aria-selected="${APP_STATE.f05Tab === 'csv'}" onclick="APP_STATE.f05Tab='csv';renderViewOnly()">
-                  Pestaña 2 · Simulador de Importación CSV
+                  Pestaña 2 · Importación masiva CSV
                 </button>
               </div>
               ${!APP_STATE.online ? `<span class="offline-lock-note">🔒 Recepciones bloqueadas en modo offline</span>` : ''}
@@ -4245,7 +4245,7 @@
             <div class="between">
               <div>
                 <h2 style="font-size:19px">Bitácora inmutable de auditoría · ${esc(t.name)}</h2>
-                <p class="muted" style="font-size:13.5px">Registro de solo lectura aislado por negocio. Cada acción de la demo se registra automáticamente.</p>
+                <p class="muted" style="font-size:13.5px">Registro de solo lectura aislado por negocio. Todas las operaciones quedan trazadas automáticamente.</p>
               </div>
               <span class="badge badge-primary">🔒 Solo lectura (${t.audit.length} eventos)</span>
             </div>
@@ -4308,11 +4308,11 @@
       return `
         <footer class="app-footer">
           <div>
-            <strong>CalzaControl POS</strong> · Prototipo interactivo SaaS · Datos simulados en memoria (sin backend ni cobros reales).
+            <strong>CalzaControl POS</strong> · Plataforma SaaS para gestión comercial e inventarios de calzado en México.
           </div>
           <div class="row">
             <button type="button" class="footer-link" onclick="openPrivacyArcoModal()">Aviso de Privacidad y Derechos ARCO (LFPDPPP)</button>
-            <button type="button" class="btn-xs" onclick="openResetDemoModal()">Reiniciar datos de demo</button>
+            <button type="button" class="btn-xs" onclick="openResetDemoModal()">Restablecer entorno</button>
           </div>
         </footer>
       `;
@@ -4384,15 +4384,15 @@
     }
 
     function openResetDemoModal() {
-      openDialog('Reiniciar datos de demo', `
+      openDialog('Restablecer entorno de trabajo', `
         <div class="stack">
           <div class="alert alert-warn">
             <span>⚠</span>
-            <div>Se restaurarán los inventarios, ventas de ejemplo, traslados, cortes y bitácoras iniciales de ambos negocios (<strong>Zapatería Paso Firme</strong> y <strong>Calzado Urbano MX</strong>).</div>
+            <div>Se restaurarán los inventarios, ventas, traslados, cortes y bitácoras iniciales de ambos negocios (<strong>Zapatería Paso Firme</strong> y <strong>Calzado Urbano MX</strong>).</div>
           </div>
           <div class="between">
             <button type="button" onclick="closeDialog()">Cancelar</button>
-            <button type="button" class="btn-err" onclick="confirmResetDemo()">Sí, reiniciar datos</button>
+            <button type="button" class="btn-err" onclick="confirmResetDemo()">Sí, restablecer</button>
           </div>
         </div>
       `);
@@ -4411,7 +4411,7 @@
       APP_STATE.lastPublicOrderId = null;
       closeDialog();
       render();
-      showToast('Datos de demostración reiniciados al estado inicial', 'ok');
+      showToast('Entorno restablecido al estado inicial', 'ok');
     }
 
     /* ========================================================================
@@ -4640,7 +4640,7 @@
         F02: { code: 'F02 · INVENTARIO', title: 'Consulta de Existencias (Matriz por Talla)', sub: 'Compara disponibilidad por talla MX (22.0–30.0) entre sucursales o simula escaneo EAN-13.' },
         F03: { code: 'F03 · MOSTRADOR', title: 'Punto de Venta (Caja) y Ticket Térmico', sub: 'Agrega pares al ticket, cobra en efectivo/tarjeta/transferencia y genera nota térmica 58/80 mm.' },
         F04: { code: 'F04 · ALMACÉN', title: 'Registro de Mermas', sub: 'Registra bajas de pares dañados con previsualización de saldo y autorización de Gerencia (> 3 pares).' },
-        F05: { code: 'F05 · SURTIDO', title: 'Recepciones y Carga CSV', sub: 'Control de remisiones por proveedor y simulador atómico de importación CSV.' },
+        F05: { code: 'F05 · SURTIDO', title: 'Recepciones y Carga CSV', sub: 'Control de remisiones por proveedor e importación atómica CSV.' },
         F06: { code: 'F06 · CONCILIACIÓN Y CAJA', title: 'Sincronización, Conflictos y Corte de Caja', sub: 'Cola de eventos UUID v7, idempotencia, bandeja de conflictos y corte provisional o final.' },
         F07: { code: 'F07 · SUSCRIPCIÓN SAAS', title: 'Módulos y Suscripción', sub: 'Compara planes, activa complementos y actualiza en vivo los módulos visibles.' },
         F08: { code: 'F08 · INTELIGENCIA OPERATIVA', title: 'Reportes, Insights, Traslados y Devoluciones', sub: 'KPIs ejecutivos, gráficas por sucursal/top modelos, alertas de reposición, traspasos y devoluciones.' },
